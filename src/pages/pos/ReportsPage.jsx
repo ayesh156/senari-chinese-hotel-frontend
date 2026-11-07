@@ -919,15 +919,17 @@ function CustomDropdown({ label, value, options, onChange, className = '' }) {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center justify-between w-full px-4 py-2.5 rounded-xl text-sm font-medium text-white bg-[#131c2e] border border-slate-700/60 transition-all duration-200 hover:border-slate-500 focus:outline-none focus:border-amber-500/80 focus:ring-1 focus:ring-amber-500/30"
+        /* Light/Dark theme සඳහා bg, text, සහ border වර්ණ යාවත්කාලීන කර ඇත */
+        className="flex items-center justify-between w-full px-4 py-2.5 rounded-xl text-sm font-medium text-gray-700 dark:text-white bg-gray-50 dark:bg-[#131c2e] border border-gray-200 dark:border-slate-700/60 transition-all duration-200 hover:border-gray-300 dark:hover:border-slate-500 focus:outline-none focus:border-amber-500/80 focus:ring-1 focus:ring-amber-500/30"
       >
         <span>{displayLabel}</span>
-        <svg className={`w-4 h-4 ml-2 text-slate-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg className={`w-4 h-4 ml-2 text-gray-400 dark:text-slate-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
         </svg>
       </button>
       {isOpen && (
-        <div className="absolute z-50 w-full mt-2 top-full bg-[#19243a] border border-slate-700/80 rounded-xl shadow-2xl overflow-hidden backdrop-blur-md">
+        /* Dropdown මෙනුවේ පසුබිම Light/Dark theme සඳහා යාවත්කාලීන කර ඇත */
+        <div className="absolute z-50 w-full mt-2 top-full bg-white dark:bg-[#19243a] border border-gray-100 dark:border-slate-700/80 rounded-xl shadow-lg dark:shadow-2xl overflow-hidden backdrop-blur-md">
           {options.map((opt) => {
             const optValue = opt.value ?? opt
             const optLabel = opt.label ?? opt
@@ -939,15 +941,16 @@ function CustomDropdown({ label, value, options, onChange, className = '' }) {
                   setIsOpen(false)
                   onChange(optValue)
                 }}
+                /* තේරූ සහ නොතේරූ අයිතමයන්හි වර්ණ Light/Dark theme අනුව වෙනස් වීමට සකසා ඇත */
                 className={`px-4 py-2.5 text-sm cursor-pointer transition-all duration-150 flex items-center justify-between ${
                   isSelected
-                    ? 'bg-amber-500/20 text-amber-400 font-semibold'
-                    : 'text-slate-300 hover:bg-amber-500/10 hover:text-amber-400 font-medium'
+                    ? 'bg-amber-50 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 font-semibold'
+                    : 'text-gray-600 dark:text-slate-300 hover:bg-amber-50 dark:hover:bg-amber-500/10 hover:text-amber-600 dark:hover:text-amber-400 font-medium'
                 }`}
               >
                 <span>{optLabel}</span>
                 {isSelected && (
-                  <svg className="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-4 h-4 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
                   </svg>
                 )}
