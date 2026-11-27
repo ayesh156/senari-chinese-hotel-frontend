@@ -87,8 +87,12 @@ async function request(endpoint, method = 'GET', body = undefined, options = {})
   }
 
   if (!response.ok) {
-    // If token expired, emit an event so auth store can handle it
-    if (response.status === 401 && parsed.code === 'TOKEN_EXPIRED') {
+    // On any 401 Unauthorized (except login/refresh attempts), clear stale auth and redirect to login
+    if (
+      response.status === 401 &&
+      !endpoint.startsWith('/auth/login') &&
+      !endpoint.startsWith('/auth/refresh')
+    ) {
       window.dispatchEvent(new CustomEvent('auth:token-expired'));
     }
 

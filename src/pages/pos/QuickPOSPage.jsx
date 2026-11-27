@@ -252,7 +252,7 @@ export default function QuickPOSPage() {
   };
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full w-full min-w-0 overflow-hidden">
       {/* 🌟 Compact Header */}
       <div className="shrink-0 flex items-center justify-between px-3 py-1 border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
         <h1 className="text-sm font-extrabold bg-gradient-to-r from-amber-500 to-orange-500 bg-clip-text text-transparent">
@@ -293,7 +293,7 @@ export default function QuickPOSPage() {
         </div>
 
         {/* 🌟 Compact Horizontal Scrollable Filter Bar */}
-        <div className="shrink-0 flex items-center gap-1 p-0.5 h-9 bg-gray-100 dark:bg-gray-800/80 rounded-xl border border-gray-200 dark:border-gray-700/60 box-border overflow-x-auto max-w-full">
+        <div className="w-full sm:w-auto shrink-0 flex items-center gap-1 p-0.5 h-9 bg-gray-100 dark:bg-gray-800/80 rounded-xl border border-gray-200 dark:border-gray-700/60 box-border overflow-x-auto max-w-full no-scrollbar">
           {[
             { id: 'all', label: 'All Items', Icon: LayoutGrid },
             { id: 'featured', label: 'Pinned', Icon: Pin },
@@ -306,7 +306,7 @@ export default function QuickPOSPage() {
                 key={id}
                 type="button"
                 onClick={() => setQuickFilterTag(id)}
-                className={`flex items-center gap-1.5 px-2.5 sm:px-3 h-full rounded-[10px] text-xs font-semibold whitespace-nowrap transition-all duration-150 select-none ${
+                className={`shrink-0 flex items-center gap-1.5 px-2.5 sm:px-3 h-full rounded-[10px] text-xs font-semibold whitespace-nowrap transition-all duration-150 select-none ${
                   isActive
                     ? 'bg-amber-500 text-white shadow-sm shadow-amber-500/30'
                     : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-white/50 dark:hover:bg-gray-700/50'
@@ -320,7 +320,7 @@ export default function QuickPOSPage() {
         </div>
 
         {/* Category Select - Adaptive Width */}
-        <div className="shrink-0 w-36 sm:w-44">
+        <div className="w-full sm:w-44 shrink-0">
           <SearchableSelect
             options={categoryFilterOptions}
             value={categoryFilter}

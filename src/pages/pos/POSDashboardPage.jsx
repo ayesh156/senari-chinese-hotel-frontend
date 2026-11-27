@@ -808,19 +808,19 @@ function QuickLinksPanel({ lowStockCount = 0, pendingPayables = 0, pendingCount 
   }
 
   return (
-    <div className="flex flex-col gap-6 max-w-7xl mx-auto">
+    <div className="flex flex-col gap-6 max-w-7xl w-full min-w-0 mx-auto">
 
       {/* ── Page Header ── */}
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold text-gray-900 dark:text-gray-100">
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-gray-900 dark:text-gray-100">
             Dashboard
           </h1>
           <p className="text-sm text-gray-400 dark:text-gray-500 mt-0.5">
             Real-time overview of today's operations
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {/* Today's Summary */}
           <button
             onClick={() => setShowDailySummary(true)}
@@ -903,14 +903,14 @@ function QuickLinksPanel({ lowStockCount = 0, pendingPayables = 0, pendingCount 
 
       {/* ── Analytics Split ── */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-6">
-        <div className="lg:col-span-8">
+        <div className="lg:col-span-8 min-w-0">
           <SalesOverviewChart
             trend={todaySalesTrend}
             completedOrders={completedOrders}
             revenue={todayRevenue}
           />
         </div>
-        <div className="lg:col-span-4">
+        <div className="lg:col-span-4 min-w-0">
           <PopularCategories categories={popularCategories} />
         </div>
       </div>

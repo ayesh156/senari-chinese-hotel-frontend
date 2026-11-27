@@ -398,7 +398,7 @@ export default function TableManagementPage() {
   }
 
   return (
-    <div className="flex flex-col gap-5 max-w-7xl mx-auto">
+    <div className="flex flex-col gap-5 max-w-7xl w-full min-w-0 mx-auto">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
@@ -475,7 +475,7 @@ export default function TableManagementPage() {
               </button>
             )}
           </div>
-          <div className="flex gap-1 p-1 bg-gray-100 dark:bg-gray-800 rounded-xl">
+          <div className="flex gap-1 p-1 bg-gray-100 dark:bg-gray-800 rounded-xl overflow-x-auto max-w-full no-scrollbar w-full sm:w-auto">
             {[
               { value: 'ALL', label: 'All', color: 'bg-gray-400' },
               { value: 'AVAILABLE', label: 'Available', color: 'bg-green-500' },
@@ -485,7 +485,7 @@ export default function TableManagementPage() {
               <button
                 key={opt.value}
                 onClick={() => setStatusFilter(opt.value)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                className={`shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   statusFilter === opt.value
                     ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm'
                     : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
@@ -520,7 +520,7 @@ export default function TableManagementPage() {
                 </h2>
                 <span className="text-xs font-semibold text-gray-400 dark:text-gray-600">({items.length})</span>
               </div>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3">
                 {items.map((table) => (
                   <div
                     key={table.id}

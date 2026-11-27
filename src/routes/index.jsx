@@ -103,6 +103,10 @@ const router = createBrowserRouter([
     path: '/pos/login',
     element: <Lazy><StaffLoginPage /></Lazy>,
   },
+  {
+    path: '/login',
+    element: <Navigate to="/pos/login" replace />,
+  },
 ]);
 
 export default router;

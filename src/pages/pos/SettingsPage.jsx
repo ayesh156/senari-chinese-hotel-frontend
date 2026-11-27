@@ -1008,8 +1008,8 @@ function PdfLayoutsTab() {
 // ─────────────────────────────────────────────────────────────────────────────
 function MobileTabBar({ activeTab, onSelect }) {
   return (
-    <div className="md:hidden flex gap-2 overflow-x-auto
-                    pb-1 hide-scrollbar snap-x snap-mandatory">
+    <div className="md:hidden w-full max-w-full flex gap-2 overflow-x-auto
+                    pb-1 hide-scrollbar no-scrollbar snap-x snap-mandatory">
       {TABS.map(tab => {
         const Icon   = tab.icon
         const active = activeTab === tab.id
@@ -1096,11 +1096,11 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-5 max-w-5xl mx-auto">
+    <div className="flex flex-col gap-5 max-w-5xl w-full min-w-0 mx-auto">
 
       {/* ── Page header ── */}
       <div>
-        <h1 className="text-2xl font-extrabold text-gray-900 dark:text-gray-100">
+        <h1 className="text-xl sm:text-2xl font-extrabold text-gray-900 dark:text-gray-100">
           Settings
         </h1>
         <p className="text-sm text-gray-400 dark:text-gray-500 mt-0.5">

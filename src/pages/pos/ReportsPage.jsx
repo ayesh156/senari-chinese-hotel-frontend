@@ -978,7 +978,7 @@ function FilterBar({ filterType, startDate, endDate, onFilterTypeChange, onStart
               setTimeout(() => onApply(), 0)
             }
           }}
-          className="min-w-[160px]"
+          className="w-full sm:w-auto sm:min-w-[160px]"
         />
 
         {/* Conditional: Custom Range Date Pickers (No native inputs) */}
@@ -990,7 +990,7 @@ function FilterBar({ filterType, startDate, endDate, onFilterTypeChange, onStart
               onChange={onStartDateChange}
               otherDate={endDate}
               onApply={onApply}
-              className="min-w-[150px]"
+              className="w-full sm:w-auto sm:min-w-[150px]"
             />
             <CustomDatePicker
               label="End"
@@ -998,7 +998,7 @@ function FilterBar({ filterType, startDate, endDate, onFilterTypeChange, onStart
               onChange={onEndDateChange}
               otherDate={startDate}
               onApply={onApply}
-              className="min-w-[150px]"
+              className="w-full sm:w-auto sm:min-w-[150px]"
             />
           </>
         )}
@@ -1013,7 +1013,7 @@ function FilterBar({ filterType, startDate, endDate, onFilterTypeChange, onStart
               onEndDateChange(val)
             }}
             onApply={onApply}
-            className="min-w-[160px]"
+            className="w-full sm:w-auto sm:min-w-[160px]"
           />
         )}
 
@@ -1130,15 +1130,15 @@ export default function ReportsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-5 sm:gap-6 max-w-7xl mx-auto">
+    <div className="flex flex-col gap-5 sm:gap-6 max-w-7xl w-full min-w-0 mx-auto">
 
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-extrabold text-gray-900 dark:text-gray-100">Reports</h1>
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-gray-900 dark:text-gray-100">Reports</h1>
           <p className="text-sm text-gray-400 dark:text-gray-500 mt-0.5">{loading ? 'Loading...' : 'Business Intelligence Dashboard'}</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button onClick={() => setShowDailySummary(true)} className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-amber-500 to-orange-500 text-white hover:opacity-90 transition-opacity shadow-sm">
             <ListChecks size={13} /> Today's Summary
           </button>
@@ -1167,12 +1167,12 @@ export default function ReportsPage() {
 
       {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
-        <div className="lg:col-span-7">
+        <div className="lg:col-span-7 min-w-0">
           {revenueChart.length > 0 ? <RevenueAreaChart data={revenueChart} chartTheme={chartTheme} /> : (
             <div className="bg-white dark:bg-gray-900 rounded-2xl p-4 sm:p-5 border border-gray-100 dark:border-gray-800 shadow-sm h-full min-h-[320px] flex items-center justify-center"><p className="text-sm text-gray-400">No revenue data available</p></div>
           )}
         </div>
-        <div className="lg:col-span-5">
+        <div className="lg:col-span-5 min-w-0">
           {topCategories.length > 0 ? <CategoryPieChart data={topCategories.slice(0, 5)} chartTheme={chartTheme} /> : (
             <div className="bg-white dark:bg-gray-900 rounded-2xl p-4 sm:p-5 border border-gray-100 dark:border-gray-800 shadow-sm h-full min-h-[320px] flex items-center justify-center"><p className="text-sm text-gray-400">No category data available</p></div>
           )}

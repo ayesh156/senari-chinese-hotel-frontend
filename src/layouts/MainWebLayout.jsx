@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react'
-import { Outlet, Link, NavLink } from 'react-router-dom'
-import { ShoppingCart, Menu, X, Sun, Moon, Monitor } from 'lucide-react'
+import { Outlet, Link, NavLink, useNavigate } from 'react-router-dom'
+import { ShoppingCart, Menu, X, Sun, Moon, Monitor, LayoutDashboard } from 'lucide-react'
 import { ToastContainer } from 'react-toastify' // 🌟 Added Toast container
 import 'react-toastify/dist/ReactToastify.css'   // 🌟 Added Toast styles
 import { useTheme } from '../utils/ThemeContext'
 import { useCartStore, selectCartCount } from '../utils/store'
+import { getValidAccessToken, clearAuthStorage } from '../utils/authStore'
 import SlideCart from '../components/ui/SlideCart'
 import FloatingActionButtons from '../components/ui/FloatingActionButtons'
 
@@ -64,6 +65,22 @@ function CartButton({ onClose }) {
 // ── Mobile Drawer ─────────────────────────────────────────────────────────────
 function MobileDrawer({ open, onClose }) {
   const count = useCartStore(selectCartCount)
+  const navigate = useNavigate()
+
+  /**
+   * Navigates to the POS dashboard if a valid, non-expired JWT is present;
+   * otherwise clears stale credentials and routes to /pos/login.
+   */
+  function handlePosNavigation() {
+    onClose()
+    const validToken = getValidAccessToken()
+    if (validToken) {
+      navigate('/pos')
+    } else {
+      clearAuthStorage()
+      navigate('/pos/login')
+    }
+  }
 
   // Lock body scroll while drawer is open
   useEffect(() => {
@@ -161,6 +178,22 @@ function MobileDrawer({ open, onClose }) {
                   {count}
                 </span>
               )}
+            </button>
+          </div>
+
+          {/* ── Staff POS System link ── */}
+          <div className="pt-2 mt-1 border-t border-gray-100 dark:border-gray-800">
+            <button
+              type="button"
+              onClick={handlePosNavigation}
+              className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold
+                         bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400
+                         hover:bg-amber-100 dark:hover:bg-amber-900/40
+                         border border-amber-200/70 dark:border-amber-800/60
+                         transition-colors"
+            >
+              <LayoutDashboard size={16} className="shrink-0" />
+              <span>POS System</span>
             </button>
           </div>
         </nav>

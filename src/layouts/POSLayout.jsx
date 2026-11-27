@@ -333,7 +333,7 @@ function Sidebar({ collapsed, onToggleCollapse, onClose, onLogout, staff, userRo
 export default function POSLayout() {
   const navigate   = useNavigate()
   const logout     = useAuthStore(s => s.logout)
-  const staff      = useAuthStore(s => s.staff)
+  const staff      = useAuthStore(s => s.user ?? s.staff)
   const userRole   = useAuthStore(selectRole)
 
   const [sidebarOpen,        setSidebarOpen]        = useState(false)
@@ -426,9 +426,21 @@ export default function POSLayout() {
             </div>
           </div>
 
-          {/* Right: notification + clock + theme + user dropdown */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          {/* Right: notification + website link + clock + theme + user dropdown */}
+          <div className="flex items-center gap-1.5 sm:gap-3">
             <LiveOrderNotification />
+            <Link
+              to="/"
+              title="View Public Website"
+              aria-label="View Public Website"
+              className="p-2 rounded-lg
+                         text-gray-500 dark:text-gray-400
+                         hover:text-amber-600 dark:hover:text-amber-400
+                         hover:bg-gray-100 dark:hover:bg-gray-800
+                         transition-colors"
+            >
+              <Globe size={18} />
+            </Link>
             <LiveClock />
             <ThemeToggle />
 
@@ -438,7 +450,7 @@ export default function POSLayout() {
         </header>
 
         {/* ── Page content ── */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-4 sm:p-6">
           <Outlet />
         </main>
       </div>

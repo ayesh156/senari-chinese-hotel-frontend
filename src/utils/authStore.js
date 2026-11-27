@@ -11,10 +11,13 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import { apiClient } from '../api/apiClient';
 
 // ── Token management helpers ─────────────────────────────────────────────────
-const TOKEN_KEYS = {
+export const TOKEN_KEYS = {
   accessToken: 'pos-access-token',
   refreshToken: 'pos-refresh-token',
 };
+
+// Clock-skew buffer (seconds) so tokens about to expire are treated as expired
+const TOKEN_CLOCK_SKEW_SECONDS = 30;
 
 // 🌟 Use localStorage so tokens persist across multiple browser tabs/windows
 function storeToken(key, value) {
@@ -29,14 +32,46 @@ function removeToken(key) {
   try { localStorage.removeItem(key); } catch { /* noop */ }
 }
 
-function isTokenExpired(token) {
-  if (!token) return true;
+/**
+ * Clears all persisted POS auth tokens and Zustand auth state from browser storage.
+ */
+export function clearAuthStorage() {
+  removeToken(TOKEN_KEYS.accessToken);
+  removeToken(TOKEN_KEYS.refreshToken);
   try {
-    const payload = JSON.parse(atob(token.split('.')[1]));
-    return payload.exp * 1000 < Date.now();
+    localStorage.removeItem('pos-auth');
+    sessionStorage.removeItem('pos-auth');
+  } catch { /* noop */ }
+}
+
+/**
+ * Decodes a JWT payload and checks whether the token is missing, malformed,
+ * or expired (including a configurable clock-skew buffer in seconds).
+ */
+export function isTokenExpired(token, bufferSeconds = TOKEN_CLOCK_SKEW_SECONDS) {
+  if (!token || typeof token !== 'string') return true;
+  const parts = token.split('.');
+  if (parts.length !== 3) return true;
+  try {
+    // Convert base64url to standard base64 before decoding
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
+    const payload = JSON.parse(atob(padded));
+    if (typeof payload.exp !== 'number') return true;
+    const nowSeconds = Math.floor(Date.now() / 1000);
+    return payload.exp <= nowSeconds + bufferSeconds;
   } catch {
     return true;
   }
+}
+
+/**
+ * Returns the stored access token only if it exists and is not expired.
+ */
+export function getValidAccessToken() {
+  const token = getStoredToken(TOKEN_KEYS.accessToken);
+  if (!token || isTokenExpired(token)) return null;
+  return token;
 }
 
 // ── Selectors ────────────────────────────────────────────────────────────────
@@ -100,12 +135,7 @@ export const useAuthStore = create(
         }
 
         // 🌟 Clean teardown: Clears cross-tab tokens and storage
-        removeToken(TOKEN_KEYS.accessToken);
-        removeToken(TOKEN_KEYS.refreshToken);
-        try {
-          localStorage.removeItem('pos-auth');
-          sessionStorage.removeItem('pos-auth');
-        } catch { /* noop */ }
+        clearAuthStorage();
 
         set({ user: null, isAuthenticated: false, isLoading: false, error: null });
 

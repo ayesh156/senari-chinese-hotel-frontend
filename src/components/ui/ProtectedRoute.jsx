@@ -1,20 +1,26 @@
 /**
  * ProtectedRoute.jsx
  *
- * Wraps any POS route. If no staff member is logged in, redirects to /pos/login
- * and preserves the intended destination so the user lands there after login.
- * Shows a loading spinner while the auth session is being restored on mount.
+ * Wraps any POS route. Enforces strict JWT expiration checking on mount,
+ * route transitions, and tab focus/visibility changes. If the token is
+ * missing or expired, clears stale auth storage and redirects to /pos/login
+ * while preserving the intended destination.
  *
  * Supports optional role-based access control via `allowedRoles` prop:
  *   <ProtectedRoute allowedRoles={['ADMIN', 'MANAGER']}>
  *     <SettingsPage />
  *   </ProtectedRoute>
- *
- * If the user's role is not in allowedRoles, they are redirected to the dashboard.
  */
 import { useEffect } from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
-import { useAuthStore, selectIsAuthenticated, selectRole } from '../../utils/authStore';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import {
+  useAuthStore,
+  selectIsAuthenticated,
+  selectRole,
+  TOKEN_KEYS,
+  isTokenExpired,
+  clearAuthStorage,
+} from '../../utils/authStore';
 import LoadingSpinner from './LoadingSpinner';
 
 export default function ProtectedRoute({ children, allowedRoles }) {
@@ -22,18 +28,45 @@ export default function ProtectedRoute({ children, allowedRoles }) {
   const userRole = useAuthStore(selectRole);
   const isLoading = useAuthStore((s) => s.isLoading);
   const restoreSession = useAuthStore((s) => s.restoreSession);
+  const logout = useAuthStore((s) => s.logout);
   const location = useLocation();
+  const navigate = useNavigate();
 
-  // Restore auth session on mount (checks stored tokens)
+  // Check token validity on mount and on every protected route transition
   useEffect(() => {
+    const token = localStorage.getItem(TOKEN_KEYS.accessToken);
+    if (!token || isTokenExpired(token)) {
+      clearAuthStorage();
+      useAuthStore.setState({ user: null, isAuthenticated: false, isLoading: false });
+      navigate('/pos/login', { state: { from: location }, replace: true });
+      return;
+    }
     restoreSession();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [location.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // 🌟 Check if valid token exists in localStorage to prevent premature redirect on new tab mount
-  const hasLocalToken = Boolean(localStorage.getItem('pos-access-token'));
+  // Re-validate JWT when the browser tab regains focus or becomes visible
+  useEffect(() => {
+    const validateOnFocus = () => {
+      if (document.visibilityState === 'hidden') return;
+      const token = localStorage.getItem(TOKEN_KEYS.accessToken);
+      if (!token || isTokenExpired(token)) {
+        logout();
+      }
+    };
 
-  // While restoring session, show a full-page loading spinner
-  if (isLoading && hasLocalToken) {
+    window.addEventListener('focus', validateOnFocus);
+    document.addEventListener('visibilitychange', validateOnFocus);
+    return () => {
+      window.removeEventListener('focus', validateOnFocus);
+      document.removeEventListener('visibilitychange', validateOnFocus);
+    };
+  }, [logout]);
+
+  const rawToken = localStorage.getItem(TOKEN_KEYS.accessToken);
+  const hasValidToken = Boolean(rawToken && !isTokenExpired(rawToken));
+
+  // While restoring session with a valid token, show a full-page loading spinner
+  if (isLoading && hasValidToken) {
     return (
       <div className="h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950">
         <LoadingSpinner />
@@ -41,9 +74,11 @@ export default function ProtectedRoute({ children, allowedRoles }) {
     );
   }
 
-  // 🌟 If neither store state nor localStorage has credentials, redirect to login
-  if (!isAuthenticated && !hasLocalToken) {
-    // Pass the attempted path so login can redirect back after success
+  // If token is missing/expired or user is not authenticated, clear storage and redirect
+  if (!hasValidToken || !isAuthenticated) {
+    if (!hasValidToken) {
+      clearAuthStorage();
+    }
     return <Navigate to="/pos/login" state={{ from: location }} replace />;
   }
 
@@ -55,7 +90,6 @@ export default function ProtectedRoute({ children, allowedRoles }) {
     }
 
     if (!allowedRoles.includes(userRole)) {
-      // Redirect to dashboard with a message
       return <Navigate to="/pos/dashboard" replace />;
     }
   }
