@@ -39,15 +39,20 @@ const SettingsPage        = lazy(() => import('../pages/pos/SettingsPage'));
 const StaffLoginPage      = lazy(() => import('../pages/pos/StaffLoginPage'));
 
 function NotFound() {
+  const homeHref = import.meta.env.BASE_URL || '/';
   return (
     <div className="flex flex-col items-center justify-center min-h-[60vh] gap-3 text-gray-500">
       <span className="text-6xl">🍽️</span>
       <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-200">404 — Page Not Found</h1>
       <p className="text-sm">The page you're looking for doesn't exist.</p>
-      <a href="/" className="mt-2 text-amber-600 hover:underline text-sm font-medium">← Back to Home</a>
+      <a href={homeHref} className="mt-2 text-amber-600 hover:underline text-sm font-medium">← Back to Home</a>
     </div>
   );
 }
+
+const isDemoMode = import.meta.env.VITE_DEMO_MODE === 'true';
+const demoBasename = (import.meta.env.VITE_DEMO_SUBPATH || '/demo/restaurant-pos').replace(/\/+$/, '');
+const routerOptions = isDemoMode ? { basename: demoBasename } : undefined;
 
 const router = createBrowserRouter([
   // ── Customer Web App ──────────────────────────────────────
@@ -107,6 +112,6 @@ const router = createBrowserRouter([
     path: '/login',
     element: <Navigate to="/pos/login" replace />,
   },
-]);
+], routerOptions);
 
 export default router;

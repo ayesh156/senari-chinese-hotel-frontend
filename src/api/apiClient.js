@@ -4,6 +4,9 @@
  * and automatic Bearer token attachment for authenticated requests.
  */
 
+import { IS_DEMO_MODE } from '../config/brand';
+import { handleDemoRequest } from '../demo/mockApi';
+
 const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 // ── Token helpers ────────────────────────────────────────────────────────────
@@ -33,6 +36,15 @@ export class ApiError extends Error {
 
 // ── Core request function ────────────────────────────────────────────────────
 async function request(endpoint, method = 'GET', body = undefined, options = {}) {
+  // Zero-backend Live Demo interception: route all calls to localStorage mockApi
+  if (IS_DEMO_MODE) {
+    const res = await handleDemoRequest(endpoint, method, body);
+    if (!res.success && res.error) {
+      throw new ApiError(res.error, 400);
+    }
+    return res;
+  }
+
   const url = `${BASE_URL}${endpoint}`;
 
   const headers = { ...options.headers };

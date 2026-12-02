@@ -12,6 +12,8 @@ import {
   BarChart3,
 } from 'lucide-react';
 import { useAuthStore } from '../../utils/authStore';
+import { IS_DEMO_MODE, BRAND } from '../../config/brand';
+import { authenticateDemoRole } from '../../demo/mockApi';
 
 // ── Dot Grid SVG Background ───────────────────────────────────────────────────
 const DotGrid = () => (
@@ -95,7 +97,9 @@ export default function StaffLoginPage() {
   );
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center
+    <div
+      style={{ paddingTop: 'var(--demo-banner-height, 0px)' }}
+      className="relative min-h-screen flex items-center justify-center
                     bg-slate-950 p-4 overflow-hidden">
 
       {/* Dot Grid Pattern Overlay */}
@@ -121,8 +125,8 @@ export default function StaffLoginPage() {
                             shadow-[0_0_24px_rgba(251,191,36,0.15)]
                             flex items-center justify-center">
               <img
-                src="/images/logo.jpeg"
-                alt="Senari Restaurant logo"
+                src={BRAND.logoPath}
+                alt={`${BRAND.name} logo`}
                 className="w-full h-full object-cover"
               />
             </div>
@@ -131,7 +135,7 @@ export default function StaffLoginPage() {
           {/* Title */}
           <div>
             <h1 className="text-3xl font-extrabold tracking-tight text-white">
-              Senari{' '}
+              {BRAND.shortName}{' '}
               <span className="bg-gradient-to-r from-amber-400 to-orange-500
                                bg-clip-text text-transparent">
                 POS System
@@ -161,6 +165,33 @@ export default function StaffLoginPage() {
             <span className="text-[11px] font-medium text-slate-300">Real-time</span>
           </div>
         </div>
+
+        {/* ── One-Click Demo Access (Demo Mode only) ────────────────────── */}
+        {IS_DEMO_MODE && (
+          <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 space-y-2.5">
+            <p className="text-xs font-bold text-amber-300 uppercase tracking-wider text-center">
+              One-Click Demo Access
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              {['ADMIN', 'MANAGER', 'CASHIER', 'STAFF'].map((role) => (
+                <button
+                  key={role}
+                  type="button"
+                  onClick={() => {
+                    const user = authenticateDemoRole(role);
+                    useAuthStore.setState({ user, isAuthenticated: true, isLoading: false, error: null });
+                    navigate(from, { replace: true });
+                  }}
+                  className="py-2 px-3 rounded-xl text-xs font-bold bg-slate-800 hover:bg-amber-500
+                             text-slate-200 hover:text-slate-950 border border-slate-700
+                             transition-colors"
+                >
+                  Enter as {role.charAt(0) + role.slice(1).toLowerCase()}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* ── Login Form ────────────────────────────────────────────────── */}
         <form
@@ -312,7 +343,7 @@ export default function StaffLoginPage() {
 
         {/* ── Footer ─────────────────────────────────────────────────────── */}
         <p className="text-center text-[11px] text-slate-600 select-none">
-          &copy; 2026 Nebula Infinite. All rights reserved.
+          {BRAND.copyright}. All rights reserved.
         </p>
       </div>
     </div>

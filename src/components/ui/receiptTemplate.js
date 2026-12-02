@@ -14,16 +14,17 @@
  *   const body    = buildReceiptBody(receipt)   // receipt fragment for the modal preview
  */
 import { fmtCurrencyDirect } from "../../utils/currency";
+import { BRAND } from "../../config/brand";
 
 // ── Branding & layout constants ──────────────────────────────────────────────
 export const RECEIPT_CONSTANTS = {
-  logoPath: "/images/logo.jpeg",
-  fallbackHotelName: "Senari Restaurant",
-  fallbackTagline: "Authentic Chinese Cuisine",
-  fallbackAddress: "Senari Restaurant, Mulatiyana.",
-  fallbackPhone: "076 280 1006",
+  logoPath: BRAND.logoPath,
+  fallbackHotelName: BRAND.receiptHeader,
+  fallbackTagline: BRAND.tagline,
+  fallbackAddress: BRAND.address,
+  fallbackPhone: BRAND.phone,
   // Developer attribution — fixed bottom brand line (standard POS format)
-  developerAttribution: "Software by nebulainfinite - 078 3233 760",
+  developerAttribution: BRAND.receiptFooter,
   // 80mm roll minus 2×3mm @page margins → 74mm printable body width
   paperWidth: "74mm",
 };
@@ -82,10 +83,10 @@ export function buildReceiptData(order = {}, opts = {}) {
   order = order || {}; // null-safe: never crash on a missing order
 
   // ── Branding / header ──
-  const hotelName = "Senari Restaurant";
+  const hotelName = settings.hotelName || RECEIPT_CONSTANTS.fallbackHotelName;
   const tagline = settings.tagline || RECEIPT_CONSTANTS.fallbackTagline;
   const address = settings.address || RECEIPT_CONSTANTS.fallbackAddress;
-  const phone = "076 280 1006";
+  const phone = settings.phone || RECEIPT_CONSTANTS.fallbackPhone;
   const logoPath = RECEIPT_CONSTANTS.logoPath;
 
   // ── Timestamps ──
@@ -420,7 +421,7 @@ export function buildReceiptBody(d) {
   return `
     <!-- ── HEADER ── -->
     <div class="header">
-      <img class="logo-img" src="${d.logoPath}" alt="Senari Restaurant logo" />
+      <img class="logo-img" src="${d.logoPath}" alt="${escapeHTML(d.hotelName)} logo" />
       <div class="hotel-name">${escapeHTML(d.hotelName)}</div>
       <div class="address">
         <div>${escapeHTML(d.address)}</div>

@@ -5,6 +5,7 @@ import { fmtCurrencyDirect } from '../../utils/currency'
 // 🌟 Use the authenticated POS apiClient to avoid manual token handling and 401 errors// 🌟 Import useLiveOrdersStore from frontend/src/utils/liveOrdersStore.js
 import { useLiveOrdersStore } from '../../utils/liveOrdersStore.js';
 import { useInvoiceStore } from '../../utils/invoiceStore.js';
+import { IS_DEMO_MODE } from '../../config/brand';
 
 export default function LiveOrderNotification() {
   const navigate = useNavigate()
@@ -46,12 +47,7 @@ export default function LiveOrderNotification() {
 
 // 🌟 Real-time Native SSE Listener (Handles order_created, invoice_finalized & default message)
   useEffect(() => {
-    const baseUrl = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/api$/, '')
-    const token = localStorage.getItem('token') || localStorage.getItem('accessToken') || sessionStorage.getItem('token') || ''
-    const sseUrl = `${baseUrl}/api/sync/stream?tenantId=default-tenant&terminalId=SHOP${token ? `&token=${token}` : ''}`
-    const eventSource = new EventSource(sseUrl)
-
-    // 🌟 Millisecond-level Instant SSE Handler: Updates bell ONLY for Web Orders
+    // 🌟 Millisecond-level Instant Handler: Updates bell ONLY for Web Orders
     const handleIncomingOrder = (rawPayload) => {
       try {
         let order = typeof rawPayload === 'string' ? JSON.parse(rawPayload) : rawPayload;
@@ -82,6 +78,18 @@ export default function LiveOrderNotification() {
         console.warn('[Notification Parse Error]:', e);
       }
     };
+
+    // In Demo Mode, bypass real EventSource (/api/sync/stream) and listen for mockApi custom events
+    if (IS_DEMO_MODE) {
+      const onDemoOrder = (e) => handleIncomingOrder(e.detail);
+      window.addEventListener('demo:live-order', onDemoOrder);
+      return () => window.removeEventListener('demo:live-order', onDemoOrder);
+    }
+
+    const baseUrl = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/api$/, '')
+    const token = localStorage.getItem('token') || localStorage.getItem('accessToken') || sessionStorage.getItem('token') || ''
+    const sseUrl = `${baseUrl}/api/sync/stream?tenantId=default-tenant&terminalId=SHOP${token ? `&token=${token}` : ''}`
+    const eventSource = new EventSource(sseUrl)
 
     // 🌟 Listen to both standard named events
     eventSource.addEventListener('order_created', (e) => {

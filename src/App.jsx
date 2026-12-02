@@ -5,6 +5,7 @@ import { useSettingsStore } from './utils/settingsStore';
 import { useAuthStore } from './utils/authStore';
 import router from './routes';
 import GlobalToast from './components/ui/GlobalToast';
+import DemoBanner from './components/DemoBanner';
 
 export default function App() {
   const fetchSettings = useSettingsStore((s) => s.fetchSettings);
@@ -31,6 +32,7 @@ export default function App() {
 
   return (
     <ThemeProvider>
+      <DemoBanner />
       <RouterProvider router={router} />
       <GlobalToast />
     </ThemeProvider>

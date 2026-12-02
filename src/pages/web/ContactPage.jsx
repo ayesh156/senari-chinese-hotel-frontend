@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Phone, Mail, MapPin, Send, CheckCircle2 } from 'lucide-react'
 import AnimatedSection from '../../components/ui/AnimatedSection'
+import { BRAND } from '../../config/brand'
 
 // ── Shared input style ────────────────────────────────────────────────────────
 const inputClass = [
@@ -153,9 +154,9 @@ export default function ContactPage() {
             <div className="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800
                             rounded-3xl p-6 flex flex-col gap-5 shadow-sm">
               <h2 className="font-bold text-gray-900 dark:text-gray-100 text-lg">Find Us</h2>
-              <ContactDetail icon={Phone} label="Phone" value="076 280 1006" href="tel:+94762801006" />
-              <ContactDetail icon={Mail}  label="Email" value="senarirestaurant@gmail.com" href="mailto:senarirestaurant@gmail.com" />
-              <ContactDetail icon={MapPin} label="Address" value="Senari Restaurant, Mulatiyana." />
+              <ContactDetail icon={Phone} label="Phone" value={BRAND.phone} href={BRAND.phoneHref} />
+              <ContactDetail icon={Mail}  label="Email" value={BRAND.email} href={`mailto:${BRAND.email}`} />
+              <ContactDetail icon={MapPin} label="Address" value={BRAND.address} />
               <div className="pt-2 border-t border-gray-100 dark:border-gray-800">
                 <p className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-2">
                   Opening Hours
@@ -171,12 +172,12 @@ export default function ContactPage() {
             {/* Google Map */}
             <div className="rounded-3xl overflow-hidden shadow-sm border border-gray-100 dark:border-gray-800">
               <iframe
-                src="https://maps.google.com/maps?q=Senari+Chinese+Hotel,Sri+Lanka&t=&z=13&ie=UTF8&iwloc=&output=embed"
+                src={`https://maps.google.com/maps?q=${BRAND.mapQuery}&t=&z=13&ie=UTF8&iwloc=&output=embed`}
                 className="w-full h-80 border-0"
                 allowFullScreen=""
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                title="Senari Restaurant location on Google Maps"
+                title={`${BRAND.name} location on Google Maps`}
               />
             </div>
           </div>

@@ -611,7 +611,7 @@ function LowStockPanel({ alertItems = [], onNavigate }) {
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-xs font-bold tabular-nums text-gray-700 dark:text-gray-300">
-                    {item.quantity} {item.unit}
+                    {item.quantity} {typeof item.unit === 'object' ? (item.unit?.abbreviation || item.unit?.shortName || item.unit?.name || '') : item.unit}
                   </span>
                   <span className="text-[10px] text-gray-400 dark:text-gray-500">
                     min: {item.minAlertLevel}

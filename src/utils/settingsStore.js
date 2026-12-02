@@ -5,10 +5,11 @@
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import { settingsApi } from '../api/settings.api'
+import { BRAND } from '../config/brand'
 
 export const DEFAULT_REMINDER_TEMPLATE =
-  `Dear {name}, you have a pending due of Rs. {dueAmount} at Senari Restaurant. ` +
-  `Please settle it at your earliest convenience. Thank you! — Senari Restaurant`
+  `Dear {name}, you have a pending due of Rs. {dueAmount} at ${BRAND.name}. ` +
+  `Please settle it at your earliest convenience. Thank you! — ${BRAND.name}`
 
 export const DEFAULT_SETTINGS = {
   // POS operational (local-only — not persisted to system_settings table)
@@ -25,15 +26,15 @@ export const DEFAULT_SETTINGS = {
   reminderMessageTemplate:     DEFAULT_REMINDER_TEMPLATE,
 
   // Backend-persisted system settings (singleton row in system_settings table)
-  hotelName:              'Senari Restaurant',
+  hotelName:              BRAND.name,
   reportTagline:          'Business Intelligence & Performance Report',
-  confidentialityNotice:  'Senari Restaurant — Confidential',
-  currencySymbol:         'Rs.',
-  address:                'Senari Restaurant, Mulatiyana.',
-  phone:                  '076 280 1006',
-  email:                  'senarirestaurant@gmail.com',
+  confidentialityNotice:  `${BRAND.name} — Confidential`,
+  currencySymbol:         BRAND.currencySymbol,
+  address:                BRAND.address,
+  phone:                  BRAND.phone,
+  email:                  BRAND.email,
   // Receipt-specific brand line (frontend-local; used by ReceiptModal + ThermalReceipt)
-  tagline:                'Authentic Chinese Cuisine',
+  tagline:                BRAND.tagline,
   compactTableView:       false,
   darkMode:               true,
   playOrderSound:         true,

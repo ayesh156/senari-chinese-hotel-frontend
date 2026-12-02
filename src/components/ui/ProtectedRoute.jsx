@@ -21,6 +21,8 @@ import {
   isTokenExpired,
   clearAuthStorage,
 } from '../../utils/authStore';
+import { IS_DEMO_MODE } from '../../config/brand';
+import { authenticateDemoRole } from '../../demo/mockApi';
 import LoadingSpinner from './LoadingSpinner';
 
 export default function ProtectedRoute({ children, allowedRoles }) {
@@ -36,6 +38,12 @@ export default function ProtectedRoute({ children, allowedRoles }) {
   useEffect(() => {
     const token = localStorage.getItem(TOKEN_KEYS.accessToken);
     if (!token || isTokenExpired(token)) {
+      if (IS_DEMO_MODE) {
+        // Zero-friction Demo Mode access: auto-authenticate as Demo ADMIN
+        const user = authenticateDemoRole('ADMIN');
+        useAuthStore.setState({ user, isAuthenticated: true, isLoading: false, error: null });
+        return;
+      }
       clearAuthStorage();
       useAuthStore.setState({ user: null, isAuthenticated: false, isLoading: false });
       navigate('/pos/login', { state: { from: location }, replace: true });
@@ -62,7 +70,15 @@ export default function ProtectedRoute({ children, allowedRoles }) {
     };
   }, [logout]);
 
-  const rawToken = localStorage.getItem(TOKEN_KEYS.accessToken);
+  // In Demo Mode, synchronously ensure a valid token exists before first render
+  let rawToken = localStorage.getItem(TOKEN_KEYS.accessToken);
+  if (IS_DEMO_MODE && (!rawToken || isTokenExpired(rawToken))) {
+    const demoUser = authenticateDemoRole('ADMIN');
+    rawToken = localStorage.getItem(TOKEN_KEYS.accessToken);
+    if (!isAuthenticated) {
+      useAuthStore.setState({ user: demoUser, isAuthenticated: true, isLoading: false, error: null });
+    }
+  }
   const hasValidToken = Boolean(rawToken && !isTokenExpired(rawToken));
 
   // While restoring session with a valid token, show a full-page loading spinner

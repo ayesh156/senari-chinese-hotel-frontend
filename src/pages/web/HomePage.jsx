@@ -5,6 +5,7 @@ import FoodCard from '../../components/ui/FoodCard'
 import AnimatedSection from '../../components/ui/AnimatedSection'
 import { FALLBACK_IMAGE_URL } from '../../utils/constants'
 import { foodApi } from '../../api/food.api'
+import { BRAND } from '../../config/brand'
 
 // ── Loading Skeleton ────────────────────────────────────────────────────────
 function SkeletonCard() {
@@ -43,7 +44,7 @@ function HeroSection() {
 
           <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[3.5rem] font-extrabold
                          text-gray-900 dark:text-gray-100 leading-tight tracking-tight">
-            Senari Restaurant:{' '}
+            {BRAND.name}:{' '}
             <span className="text-amber-500">Authentic Chinese</span>{' '}
             Cuisine, Direct to Your Table
           </h1>

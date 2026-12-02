@@ -5,7 +5,9 @@ import { ToastContainer } from 'react-toastify' // 🌟 Added Toast container
 import 'react-toastify/dist/ReactToastify.css'   // 🌟 Added Toast styles
 import { useTheme } from '../utils/ThemeContext'
 import { useCartStore, selectCartCount } from '../utils/store'
-import { getValidAccessToken, clearAuthStorage } from '../utils/authStore'
+import { getValidAccessToken, clearAuthStorage, useAuthStore } from '../utils/authStore'
+import { IS_DEMO_MODE, BRAND } from '../config/brand'
+import { authenticateDemoRole } from '../demo/mockApi'
 import SlideCart from '../components/ui/SlideCart'
 import FloatingActionButtons from '../components/ui/FloatingActionButtons'
 
@@ -73,6 +75,15 @@ function MobileDrawer({ open, onClose }) {
    */
   function handlePosNavigation() {
     onClose()
+    if (IS_DEMO_MODE) {
+      const validToken = getValidAccessToken()
+      if (!validToken) {
+        const user = authenticateDemoRole('ADMIN')
+        useAuthStore.setState({ user, isAuthenticated: true, isLoading: false, error: null })
+      }
+      navigate('/pos')
+      return
+    }
     const validToken = getValidAccessToken()
     if (validToken) {
       navigate('/pos')
@@ -105,7 +116,8 @@ function MobileDrawer({ open, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-label="Navigation menu"
-        className={`fixed inset-y-0 left-0 z-50 w-72
+        style={{ top: 'var(--demo-banner-height, 0px)' }}
+        className={`fixed bottom-0 left-0 z-50 w-72
                     flex flex-col
                     bg-white dark:bg-gray-950
                     border-r border-gray-200 dark:border-gray-800
@@ -122,13 +134,13 @@ function MobileDrawer({ open, onClose }) {
             className="flex items-center gap-2 font-bold text-lg text-amber-600"
           >
             <img
-              src="/images/logo.jpeg"
-              alt="Senari Restaurant logo"
+              src={BRAND.logoPath}
+              alt={`${BRAND.name} logo`}
               className="w-8 h-8 rounded-lg object-cover
                          bg-amber-50 dark:bg-gray-800
                          ring-1 ring-gray-200 dark:ring-gray-700"
             />
-            Senari Restaurant
+            {BRAND.name}
           </Link>
           <button
             onClick={onClose}
@@ -201,7 +213,7 @@ function MobileDrawer({ open, onClose }) {
         {/* Drawer footer */}
         <div className="px-5 py-4 border-t border-gray-100 dark:border-gray-800 shrink-0">
           <p className="text-xs text-gray-400 dark:text-gray-600 text-center">
-            © 2026 NebulaInfinite Software Solutions
+            {BRAND.copyright}
           </p>
         </div>
       </aside>
@@ -212,11 +224,26 @@ function MobileDrawer({ open, onClose }) {
 // ── Navbar ────────────────────────────────────────────────────────────────────
 function Navbar() {
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const navigate = useNavigate()
   const close = () => setDrawerOpen(false)
+
+  function handleDesktopPosClick() {
+    if (IS_DEMO_MODE && !getValidAccessToken()) {
+      const user = authenticateDemoRole('ADMIN')
+      useAuthStore.setState({ user, isAuthenticated: true, isLoading: false, error: null })
+    }
+    navigate('/pos')
+  }
 
   return (
     <>
-      <nav className="sticky top-0 z-30
+      {/* Sticky navbar: marginTop places it flush below fixed DemoBanner at scroll=0; top pins it there on scroll */}
+      <nav
+        style={{
+          top: 'var(--demo-banner-height, 0px)',
+          marginTop: 'var(--demo-banner-height, 0px)',
+        }}
+        className="sticky z-30
                       bg-white dark:bg-gray-950
                       border-b border-gray-200 dark:border-gray-800 shadow-sm">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
@@ -228,14 +255,14 @@ function Navbar() {
             className="flex items-center gap-2 font-bold text-lg sm:text-xl text-amber-600 shrink-0"
           >
             <img
-              src="/images/logo.jpeg"
-              alt="Senari Restaurant logo"
+              src={BRAND.logoPath}
+              alt={`${BRAND.name} logo`}
               className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg object-cover
                          bg-amber-50 dark:bg-gray-800
                          ring-1 ring-gray-200 dark:ring-gray-700"
             />
-            <span className="hidden xs:inline sm:inline">Senari Restaurant</span>
-            <span className="xs:hidden sm:hidden text-base">Senari Restaurant</span>
+            <span className="hidden xs:inline sm:inline">{BRAND.name}</span>
+            <span className="xs:hidden sm:hidden text-base">{BRAND.name}</span>
           </Link>
 
           {/* Desktop links */}
@@ -260,6 +287,18 @@ function Navbar() {
 
           {/* Right controls */}
           <div className="flex items-center gap-1">
+            {IS_DEMO_MODE && (
+              <button
+                type="button"
+                onClick={handleDesktopPosClick}
+                className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 mr-1 rounded-lg
+                           text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white
+                           shadow-sm transition-colors"
+              >
+                <LayoutDashboard size={14} />
+                <span>Open POS Demo</span>
+              </button>
+            )}
             <ThemeToggle />
             <CartButton onClose={close} />
             {/* Hamburger — mobile only */}
@@ -289,7 +328,7 @@ function Footer() {
   return (
     <footer className="bg-gray-900 dark:bg-gray-950 text-gray-400 text-xs sm:text-sm py-5 sm:py-6 text-center
                        border-t border-gray-800">
-      © 2026 NebulaInfinite Software Solutions. All rights reserved.
+      {BRAND.copyright}. All rights reserved.
     </footer>
   )
 }
@@ -299,9 +338,12 @@ export default function MainWebLayout() {
   const { theme } = useTheme() // 🌟 Match toast theme with dark/light mode
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50 dark:bg-gray-900
+    /* No paddingTop here: Navbar handles the --demo-banner-height offset directly so there is no double gap.
+       overflow-x-clip preserves viewport-relative position:sticky on Navbar. */
+    <div
+      className="min-h-screen flex flex-col bg-gray-50 dark:bg-gray-900
                     text-gray-900 dark:text-gray-100 transition-colors duration-200
-                    overflow-x-hidden">
+                    overflow-x-clip">
       <Navbar />
       <main className="flex-1">
         <Outlet />

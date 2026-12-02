@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, Leaf, Flame, Heart } from 'lucide-react'
 import AnimatedSection from '../../components/ui/AnimatedSection'
 import { FALLBACK_IMAGE_URL } from '../../utils/constants'
+import { BRAND } from '../../config/brand'
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 const VALUES = [
@@ -82,7 +83,7 @@ function StorySection() {
               A Kitchen Built on Heritage
             </h2>
             <p className="text-gray-500 dark:text-gray-400 leading-relaxed">
-              Senari Restaurant was born from a simple belief: that the best food
+              {BRAND.name} was born from a simple belief: that the best food
               comes from the best memories. Our founder grew up watching family elders
               prepare authentic Chinese recipes at dawn, slow-cook broths for hours, and set the table
               with pride. That spirit lives in every dish we serve today.

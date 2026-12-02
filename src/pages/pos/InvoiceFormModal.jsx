@@ -271,7 +271,9 @@ function Step2({ cartItems, setCartItems, errors }) {
               >
                 <div>
                   <p className="text-sm font-semibold text-gray-900 dark:text-white">{item.name}</p>
-                  <p className="text-xs text-gray-400 dark:text-gray-500">{item.category}</p>
+                  <p className="text-xs text-gray-400 dark:text-gray-500">
+                    {typeof item.category === 'object' ? (item.category?.name || '') : (item.category || '')}
+                  </p>
                 </div>
                 <span className="text-sm font-bold text-orange-500 tabular-nums shrink-0 ml-3">
                   {fmtCurrencyDirect(item.price)}

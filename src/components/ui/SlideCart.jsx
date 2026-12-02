@@ -35,7 +35,7 @@ function CartItem({ item }) {
           {item.name}
         </p>
         <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">
-          {item.category}
+          {typeof item.category === 'object' ? (item.category?.name || '') : (item.category || '')}
         </p>
         <p className="text-sm font-bold text-amber-600 mt-1">
           {fmtCurrencyDirect(item.price)}

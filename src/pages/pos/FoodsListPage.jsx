@@ -83,11 +83,12 @@ function FoodThumbnail({ imagePath, alt = 'Food', className = 'w-12 h-12 rounded
 
 // ── Primitives ────────────────────────────────────────────────────────────────
 function CategoryPill({ category }) {
-  const cls = CAT_COLORS[category] ??
+  const label = typeof category === 'object' ? (category?.name || '') : (category || '')
+  const cls = CAT_COLORS[label] ??
     'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-gray-700'
   return (
     <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${cls}`}>
-      {category}
+      {label}
     </span>
   )
 }

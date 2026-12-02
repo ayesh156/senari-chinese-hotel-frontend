@@ -1,3 +1,6 @@
+import { IS_DEMO_MODE } from '../config/brand';
+import { handleDemoRequest } from '../demo/mockApi';
+
 const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 interface RequestOptions {
@@ -11,6 +14,15 @@ async function request<T>(
   body?: unknown,
   options: RequestOptions = {}
 ): Promise<{ success: boolean; data?: T; error?: string }> {
+  // Zero-backend Live Demo interception: route all calls to localStorage mockApi
+  if (IS_DEMO_MODE) {
+    const res = await handleDemoRequest(endpoint, method, body);
+    if (!res.success && res.error) {
+      throw new Error(res.error);
+    }
+    return res as { success: boolean; data?: T; error?: string };
+  }
+
   const url = `${BASE_URL}${endpoint}`;
 
   const mergedHeaders: Record<string, string> = { ...options.headers };

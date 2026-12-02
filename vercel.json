@@ -13,6 +13,12 @@
       ]
     },
     {
+      "source": "/demo/restaurant-pos",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+      ]
+    },
+    {
       "source": "/sw.js",
       "headers": [
         { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" },
@@ -26,7 +32,19 @@
       ]
     }
   ],
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/demo/restaurant-pos",
+      "permanent": false
+    }
+  ],
   "rewrites": [
+    { "source": "/demo/restaurant-pos/assets/(.*)", "destination": "/assets/$1" },
+    { "source": "/demo/restaurant-pos/images/(.*)", "destination": "/images/$1" },
+    { "source": "/demo/restaurant-pos/(.*\\..*)", "destination": "/$1" },
+    { "source": "/demo/restaurant-pos", "destination": "/index.html" },
+    { "source": "/demo/restaurant-pos/(.*)", "destination": "/index.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

@@ -139,9 +139,11 @@ export const useAuthStore = create(
 
         set({ user: null, isAuthenticated: false, isLoading: false, error: null });
 
-        // Atomic hard redirect directly to verified POS login route (prevents /login 404 race conditions)
-        if (typeof window !== 'undefined' && window.location.pathname !== '/pos/login') {
-          window.location.href = '/pos/login';
+        // Atomic hard redirect directly to verified POS login route (respecting subpath BASE_URL)
+        const basePath = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+        const loginUrl = `${basePath}/pos/login`;
+        if (typeof window !== 'undefined' && window.location.pathname !== loginUrl) {
+          window.location.href = loginUrl;
         }
       },
 

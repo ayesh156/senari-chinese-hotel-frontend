@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { MessageCircle, ArrowUp } from 'lucide-react'
+import { BRAND } from '../../config/brand'
 
-const WA_URL = 'https://wa.me/94762801006?text=Hello%20Senari%20Chinese%20Hotel!'
+const WA_URL = BRAND.whatsappUrl
 const SCROLL_THRESHOLD = 300
 
 // ── Shared button motion variants ─────────────────────────────────────────────

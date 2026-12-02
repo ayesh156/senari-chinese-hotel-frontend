@@ -8,6 +8,7 @@ import {
 } from 'lucide-react'
 import { useTheme } from '../utils/ThemeContext'
 import { useAuthStore, selectRole } from '../utils/authStore'
+import { BRAND } from '../config/brand'
 import LiveOrderNotification from '../components/pos/LiveOrderNotification'
 
 // ── Role-based nav visibility ──────────────────────────────────────────────────
@@ -227,8 +228,8 @@ function Sidebar({ collapsed, onToggleCollapse, onClose, onLogout, staff, userRo
           title={collapsed ? 'POS System' : undefined}
         >
           <img
-            src="/images/logo.jpeg"
-            alt="Senari Restaurant logo"
+            src={BRAND.logoPath}
+            alt={`${BRAND.name} logo`}
             className="w-8 h-8 rounded-lg object-cover shrink-0
                        bg-amber-50 dark:bg-gray-800
                        ring-1 ring-gray-200 dark:ring-gray-700"
@@ -321,7 +322,7 @@ function Sidebar({ collapsed, onToggleCollapse, onClose, onLogout, staff, userRo
         {/* Copyright — hidden when collapsed */}
         {!collapsed && (
           <p className="text-[10px] text-gray-400 dark:text-gray-600 text-center px-3 pb-0.5 leading-snug">
-            © 2026 Nebula Infinite
+            {BRAND.copyright}
           </p>
         )}
       </div>
@@ -354,7 +355,10 @@ export default function POSLayout() {
   }, [sidebarOpen])
 
   return (
-    <div className="flex h-screen overflow-hidden
+    /* Offset full-height POS shell by --demo-banner-height so static sidebar & top bar sit flush below DemoBanner */
+    <div
+      style={{ paddingTop: 'var(--demo-banner-height, 0px)' }}
+      className="flex h-screen overflow-hidden
                     bg-gray-50 dark:bg-gray-950
                     text-gray-900 dark:text-gray-100">
 
@@ -362,7 +366,8 @@ export default function POSLayout() {
       <div
         aria-hidden="true"
         onClick={closeMobile}
-        className={`fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden
+        style={{ top: 'var(--demo-banner-height, 0px)' }}
+        className={`fixed inset-x-0 bottom-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden
                     transition-opacity duration-300
                     ${sidebarOpen
                       ? 'opacity-100 pointer-events-auto'
@@ -375,8 +380,9 @@ export default function POSLayout() {
            Desktop: static, width transitions between w-64 and w-20
       ── */}
       <aside
+        style={{ top: 'var(--demo-banner-height, 0px)' }}
         className={`
-          fixed lg:static inset-y-0 left-0 z-50
+          fixed lg:static bottom-0 left-0 z-50 lg:h-full
           flex flex-col shrink-0
           bg-white dark:bg-gray-950
           border-r border-gray-200 dark:border-gray-800
