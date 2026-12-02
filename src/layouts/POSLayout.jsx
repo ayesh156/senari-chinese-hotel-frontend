@@ -228,8 +228,12 @@ function Sidebar({ collapsed, onToggleCollapse, onClose, onLogout, staff, userRo
           title={collapsed ? 'POS System' : undefined}
         >
           <img
-            src={BRAND.logoPath}
+            src={BRAND.logoUrl}
             alt={`${BRAND.name} logo`}
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = BRAND.fallbackLogoUrl;
+            }}
             className="w-8 h-8 rounded-lg object-cover shrink-0
                        bg-amber-50 dark:bg-gray-800
                        ring-1 ring-gray-200 dark:ring-gray-700"

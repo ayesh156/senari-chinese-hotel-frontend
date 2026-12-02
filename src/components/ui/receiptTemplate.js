@@ -18,7 +18,7 @@ import { BRAND } from "../../config/brand";
 
 // ── Branding & layout constants ──────────────────────────────────────────────
 export const RECEIPT_CONSTANTS = {
-  logoPath: BRAND.logoPath,
+  logoPath: BRAND.logoUrl,
   fallbackHotelName: BRAND.receiptHeader,
   fallbackTagline: BRAND.tagline,
   fallbackAddress: BRAND.address,

@@ -134,8 +134,12 @@ function MobileDrawer({ open, onClose }) {
             className="flex items-center gap-2 font-bold text-lg text-amber-600"
           >
             <img
-              src={BRAND.logoPath}
+              src={BRAND.logoUrl}
               alt={`${BRAND.name} logo`}
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = BRAND.fallbackLogoUrl;
+              }}
               className="w-8 h-8 rounded-lg object-cover
                          bg-amber-50 dark:bg-gray-800
                          ring-1 ring-gray-200 dark:ring-gray-700"
@@ -255,8 +259,12 @@ function Navbar() {
             className="flex items-center gap-2 font-bold text-lg sm:text-xl text-amber-600 shrink-0"
           >
             <img
-              src={BRAND.logoPath}
+              src={BRAND.logoUrl}
               alt={`${BRAND.name} logo`}
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = BRAND.fallbackLogoUrl;
+              }}
               className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg object-cover
                          bg-amber-50 dark:bg-gray-800
                          ring-1 ring-gray-200 dark:ring-gray-700"

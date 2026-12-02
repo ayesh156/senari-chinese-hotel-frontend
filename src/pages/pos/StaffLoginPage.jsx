@@ -125,8 +125,12 @@ export default function StaffLoginPage() {
                             shadow-[0_0_24px_rgba(251,191,36,0.15)]
                             flex items-center justify-center">
               <img
-                src={BRAND.logoPath}
+                src={BRAND.logoUrl}
                 alt={`${BRAND.name} logo`}
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = BRAND.fallbackLogoUrl;
+                }}
                 className="w-full h-full object-cover"
               />
             </div>
